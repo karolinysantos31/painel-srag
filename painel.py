@@ -36,6 +36,9 @@ ORDEM_CLASSIFICACAO = [
 ]
 COM_DESFECHO = ["Cura", "Óbito por SRAG", "Óbito por outras causas"]
 
+FONTE_URL = "https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026"
+FONTE_TXT = FONTE_URL.replace("https://", "")
+
 # Altura mínima de cada cartão. Cartões da mesma linha usam o mesmo valor, para ficarem alinhados.
 ALTURAS = {
     "faixa": 530, "semana": 530,
@@ -105,8 +108,23 @@ st.markdown(
     .hero-s {font-size: 1.05rem; color: #D6E4EF; max-width: 760px; line-height: 1.55;}
     .pill {display: inline-block; background: rgba(255,255,255,0.13); border: 1px solid rgba(255,255,255,0.25);
            border-radius: 999px; padding: 0.3rem 0.9rem; font-size: 0.86rem; font-weight: 600; color: #FFFFFF; margin: 1.1rem 0.5rem 0 0;}
-    .aviso {font-size: 0.9rem; color: #6A5524; background: #FFF8E6; border: 1px solid #F3E3B5; border-radius: 12px;
-            padding: 0.7rem 1.1rem; line-height: 1.5; margin-bottom: 1.6rem;}
+    .aviso {display: flex; align-items: center; gap: 1.1rem; background: #FFF8E6; border: 1px solid #F3E3B5; border-radius: 16px;
+            padding: 1rem 1.3rem; margin-bottom: 1.6rem;}
+    .aviso-icone {flex: 0 0 42px; height: 42px; border-radius: 50%; background: #F2A541; color: #0F3556; font-weight: 800;
+                  font-size: 1.3rem; display: flex; align-items: center; justify-content: center;}
+    .aviso-texto {flex: 1 1 auto; min-width: 0;}
+    .aviso-titulo {font-weight: 700; font-size: 1.02rem; color: #0F3556; margin: 0 0 0.15rem 0;}
+    .aviso-corpo {font-size: 0.9rem; line-height: 1.5; color: #5C4A1E; margin: 0;}
+    .aviso-fonte {display: block; font-size: 0.8rem; color: #8A7440; margin-top: 0.35rem; word-break: break-all;}
+    a.botao-fonte {flex: 0 0 auto; background: #F2A541; color: #0F3556 !important; font-weight: 700; font-size: 0.9rem;
+                   padding: 0.65rem 1.1rem; border-radius: 10px; text-decoration: none !important; white-space: nowrap;}
+    a.botao-fonte:hover {background: #F7B65C;}
+    @media (max-width: 760px) {.aviso {flex-direction: column; align-items: flex-start;}}
+    .lat-fonte {font-size: 0.86rem; color: #A9C0D3; line-height: 1.5; margin-bottom: 0.6rem;}
+    .lat-fonte b {color: #FFFFFF;}
+    a.lat-link {color: #8FD8BC !important; font-weight: 600; font-size: 0.9rem; text-decoration: none !important;}
+    a.lat-link:hover {text-decoration: underline !important;}
+    .rodape a {color: var(--marinho); font-weight: 700;}
 
     /* ---------- títulos de seção ---------- */
     .secao {margin: 2.4rem 0 1rem 0;}
@@ -230,6 +248,12 @@ with st.sidebar:
     st.caption("Sem seleção, o filtro inclui todas as opções.")
     st.markdown('<div class="sep"></div>', unsafe_allow_html=True)
     medida = st.radio("Gráficos de faixa etária e de semana", ["Notificações", "Óbitos por SRAG"])
+    st.markdown('<div class="sep"></div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="lat-fonte"><b>Painel sem caráter oficial.</b><br>Dados abertos do Ministério da Saúde, SIVEP-Gripe.</div>'
+        f'<a class="lat-link" href="{FONTE_URL}" target="_blank" rel="noopener noreferrer">Acessar a fonte dos dados &#8599;</a>',
+        unsafe_allow_html=True,
+    )
 
 
 def filtrar(df: pd.DataFrame) -> pd.DataFrame:
@@ -255,8 +279,12 @@ st.markdown(
       quem eles atingem, onde ocorrem e como terminam.</div>
       <span class="pill">{min(anos_todos)} a {ult}</span><span class="pill">{ult} até a semana epidemiológica {sem_ult}</span>
     </div>
-    <div class="aviso"><b>Painel sem caráter oficial.</b> Feito com dados abertos do Ministério da Saúde.
-    Não é uma publicação oficial do órgão e não representa o seu posicionamento.</div>
+    <div class="aviso"><div class="aviso-icone">i</div><div class="aviso-texto">
+      <div class="aviso-titulo">Painel sem caráter oficial</div>
+      <div class="aviso-corpo">Elaborado com dados abertos do Ministério da Saúde (SIVEP-Gripe), publicados no Portal de Dados Abertos do SUS.
+      Não é uma publicação oficial do órgão e não representa o seu posicionamento.</div>
+      <span class="aviso-fonte">Fonte: {FONTE_TXT}</span></div>
+      <a class="botao-fonte" href="{FONTE_URL}" target="_blank" rel="noopener noreferrer">Acessar a fonte dos dados &#8599;</a></div>
     """,
     unsafe_allow_html=True,
 )
@@ -450,7 +478,7 @@ with st.expander("Limitações e tratamento dos dados"):
     ex = meta["extracoes"]
     st.markdown(
         f"""
-- **Fonte.** Arquivos anuais da SRAG no Portal de Dados Abertos do SUS. Os de 2023 e 2024 foram extraídos em {ex.get('2023', '')}
+- **Fonte.** Arquivos anuais da SRAG no [Portal de Dados Abertos do SUS](https://dadosabertos.saude.gov.br/dataset/srag-2019-a-2026). Os de 2023 e 2024 foram extraídos em {ex.get('2023', '')}
   e os de 2025 e 2026 em {ex.get('2025', '')}. Total de {inteiro(meta['total'])} notificações.
 - **Ano.** É o ano do arquivo publicado, que segue a semana epidemiológica. As primeiras notificações de um ano
   podem ter data do fim do ano anterior.
@@ -463,6 +491,7 @@ with st.expander("Limitações e tratamento dos dados"):
 """
     )
 st.markdown(
-    '<div class="rodape">Dados: Ministério da Saúde, SIVEP-Gripe, Portal de Dados Abertos do SUS. Painel independente, sem caráter oficial.</div>',
+    '<div class="rodape"><b>Painel sem caráter oficial.</b> Produzido com dados abertos do Ministério da Saúde, SIVEP-Gripe: '
+    f'<a href="{FONTE_URL}" target="_blank" rel="noopener noreferrer">{FONTE_TXT}</a></div>',
     unsafe_allow_html=True,
 )
